@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotoGP Elektronika</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #f4f6fa;
+  color: #1a1f2e;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ── HERO ── */
+.hero {
+  background: #1a1f2e;
+  color: #f4f6fa;
+  padding: 48px 20px 44px;
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #f97316;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.eyebrow::before { content:''; width:14px; height:1px; background:#f97316; }
+
+.hero h1 {
+  font-size: clamp(34px, 9vw, 68px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+.hero h1 em { font-style: normal; color: #f97316; }
+
+.hero-sub {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #8896b0;
+  max-width: 460px;
+  line-height: 1.6;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 22px;
+}
+.pill {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border: 1px solid #2e3650;
+  color: #5a6a8a;
+  border-radius: 2px;
+}
+
+/* ── TABS ── */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #ffffff;
+  border-bottom: 2px solid #e8ecf4;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  color: #8896b0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 14px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .15s, border-color .15s;
+}
+.tab:hover { color: #1a1f2e; }
+.tab.on { color: #f97316; border-bottom-color: #f97316; }
+
+/* ── PAGES ── */
+.page { display: none; padding: 28px 20px 80px; max-width: 780px; margin: 0 auto; }
+.page.on { display: block; animation: up .2s ease; }
+
+@keyframes up {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── TYPOGRAPHY ── */
+.page-title {
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #1a1f2e;
+  margin-bottom: 8px;
+}
+
+.page-lead {
+  font-size: 14px;
+  color: #5a6a8a;
+  margin-bottom: 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e0e5f0;
+  max-width: 560px;
+  line-height: 1.65;
+}
+
+.sec-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #f97316;
+  text-transform: uppercase;
+  margin: 34px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-title::after { content:''; flex:1; height:1px; background:#e0e5f0; }
+
+p { color: #4a5568; font-size: 14px; margin-bottom: 12px; max-width: 620px; }
+strong { color: #1a1f2e; font-weight: 600; }
+
+/* ── STATS ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.stat {
+  background: #ffffff;
+  border: 1px solid #e0e5f0;
+  border-top: 3px solid #f97316;
+  padding: 18px 16px;
+  text-align: center;
+  border-radius: 4px;
+}
+.stat-n {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 26px;
+  font-weight: 600;
+  color: #f97316;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.stat-l { font-size: 11px; color: #8896b0; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ── CARDS ── */
+.cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e0e5f0;
+  border-radius: 4px;
+  padding: 18px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card:hover { border-color: #f97316; box-shadow: 0 2px 12px rgba(249,115,22,.08); }
+
+.card-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.card-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.card-name { font-size: 14px; font-weight: 600; color: #1a1f2e; margin-bottom: 2px; }
+.card-type { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #06b6d4; letter-spacing: 1px; }
+.card-body { font-size: 13px; color: #5a6a8a; line-height: 1.6; }
+.card-spec {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f2f8;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: #8896b0;
+}
+
+/* ── STEPS ── */
+.steps { display: flex; flex-direction: column; gap: 0; margin: 0 0 24px; border: 1px solid #e0e5f0; border-radius: 4px; overflow: hidden; }
+
+.step {
+  background: #ffffff;
+  padding: 16px 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-bottom: 1px solid #f0f2f8;
+}
+.step:last-child { border-bottom: none; }
+.step:hover { background: #fafbff; }
+
+.step-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #f97316;
+  padding: 3px 8px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-label { font-size: 14px; font-weight: 600; color: #1a1f2e; margin-bottom: 3px; }
+.step-sub { font-size: 13px; color: #5a6a8a; line-height: 1.5; }
+
+/* ── CODE ── */
+.code {
+  background: #1a1f2e;
+  border-radius: 4px;
+  padding: 18px 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: #06b6d4;
+  line-height: 1.9;
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+  word-wrap: normal;
+  margin: 14px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.code .cm { color: #4a5a7a; }
+.code .kw { color: #f97316; }
+.code .vl { color: #eab308; }
+
+/* ── TABLE ── */
+.tbl-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 14px 0;
+  border: 1px solid #e0e5f0;
+  border-radius: 4px;
+}
+table { width: 100%; border-collapse: collapse; min-width: 360px; }
+th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #8896b0;
+  padding: 11px 14px;
+  text-align: left;
+  background: #f8f9fc;
+  border-bottom: 1px solid #e0e5f0;
+  white-space: nowrap;
+}
+td {
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #4a5568;
+  border-bottom: 1px solid #f0f2f8;
+  vertical-align: top;
+}
+td:first-child { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #06b6d4; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafbff; }
+
+/* ── CALLOUT ── */
+.callout {
+  border: 1px solid #e0e5f0;
+  border-left: 3px solid #f97316;
+  background: #fff8f4;
+  padding: 14px 16px;
+  margin: 14px 0;
+  border-radius: 0 4px 4px 0;
+}
+.callout.info { border-left-color: #06b6d4; background: #f0fbff; }
+.callout.warn { border-left-color: #eab308; background: #fefdf0; }
+
+.callout-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #f97316;
+  margin-bottom: 6px;
+}
+.callout.info .callout-tag { color: #06b6d4; }
+.callout.warn .callout-tag { color: #ca8a04; }
+.callout p { margin: 0; font-size: 13px; max-width: none; }
+
+/* ── LIST ── */
+ul.dotlist { list-style: none; margin: 8px 0 20px; border: 1px solid #e0e5f0; border-radius: 4px; overflow: hidden; }
+ul.dotlist li {
+  padding: 10px 16px 10px 38px;
+  position: relative;
+  font-size: 13px;
+  color: #4a5568;
+  border-bottom: 1px solid #f0f2f8;
+  background: #ffffff;
+}
+ul.dotlist li:last-child { border-bottom: none; }
+ul.dotlist li::before {
+  content: '→';
+  position: absolute;
+  left: 14px;
+  color: #f97316;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+/* ── OVERVIEW GRID ── */
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0 28px;
+}
+.ov-card {
+  background: #ffffff;
+  border: 1px solid #e0e5f0;
+  border-radius: 4px;
+  padding: 18px 14px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ov-card:hover { border-color: #f97316; box-shadow: 0 2px 12px rgba(249,115,22,.08); }
+.ov-ico { font-size: 22px; margin-bottom: 10px; }
+.ov-name { font-size: 13px; font-weight: 600; color: #1a1f2e; margin-bottom: 4px; }
+.ov-desc { font-size: 12px; color: #8896b0; line-height: 1.5; }
+
+/* ── ARCH DIAGRAM ── */
+.arch {
+  border: 1px solid #e0e5f0;
+  background: #f8f9fc;
+  border-radius: 4px;
+  padding: 20px;
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.arch-row { display: flex; gap: 4px; }
+.arch-row.center { justify-content: center; }
+.arch-box {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e0e5f0;
+  padding: 10px 6px;
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: #8896b0;
+  border-radius: 3px;
+  min-width: 0;
+}
+.arch-box.in { border-color: #bae6fd; color: #0284c7; background: #f0f9ff; }
+.arch-box.out { border-color: #fed7aa; color: #ea580c; background: #fff7ed; }
+.arch-box.hub {
+  background: #1a1f2e;
+  color: #f97316;
+  border-color: #1a1f2e;
+  font-weight: 600;
+  font-size: 12px;
+  max-width: 320px;
+  padding: 14px 10px;
+}
+.arch-arrow {
+  text-align: center;
+  color: #8896b0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ── PAGE NAV ── */
+.page-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid #e0e5f0;
+}
+.btn {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e0e5f0;
+  color: #8896b0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 13px 8px;
+  cursor: pointer;
+  transition: all .15s;
+  text-align: center;
+  border-radius: 4px;
+}
+.btn:hover { color: #1a1f2e; border-color: #c0cce0; }
+.btn.primary { background: #f97316; border-color: #f97316; color: #ffffff; font-weight: 600; }
+.btn.primary:hover { background: #ea6d0e; }
+.btn.disabled { opacity: .3; pointer-events: none; }
+
+/* ── RESPONSIVE ── */
+@media (min-width: 580px) {
+  .hero { padding: 60px 32px 50px; }
+  .page { padding: 36px 32px 80px; }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .ov-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 860px) {
+  .hero { padding: 72px 48px 60px; }
+  .page { padding: 48px 48px 100px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Tehničko predavanje</div>
+  <h1>MotoGP<br><em>Elektronika</em></h1>
+  <p class="hero-sub">Senzori, algoritmi i sistemi koji upravljaju najnaprednijim motociklima na svetu.</p>
+  <div class="pills">
+    <span class="pill">TC</span>
+    <span class="pill">ABS</span>
+    <span class="pill">RLC</span>
+    <span class="pill">ERCB</span>
+    <span class="pill">ECU</span>
+    <span class="pill">CAN Bus</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab on"  onclick="go(0)">00 Pregled</button>
+  <button class="tab"     onclick="go(1)">01 Senzori</button>
+  <button class="tab"     onclick="go(2)">02 Proklizavanje</button>
+  <button class="tab"     onclick="go(3)">03 Kočenje</button>
+  <button class="tab"     onclick="go(4)">04 ECU & CAN</button>
+</nav>
+
+<!-- PAGE 0 -->
+<section class="page on" id="p0">
+  <div class="page-title">Arhitektura sistema</div>
+  <p class="page-lead">MotoGP motocikl je pokretna mreža od 50–100+ senzora povezanih u više CAN bus magistrala kojima upravlja centralni ECU koji donosi odluke 1000 puta u sekundi.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n">100+</div><div class="stat-l">Senzora</div></div>
+    <div class="stat"><div class="stat-n">1000</div><div class="stat-l">Hz ECU</div></div>
+    <div class="stat"><div class="stat-n">6</div><div class="stat-l">Osa IMU</div></div>
+    <div class="stat"><div class="stat-n">&lt;2ms</div><div class="stat-l">Reakcija TC</div></div>
+  </div>
+
+  <div class="sec-title">Pet sistema</div>
+  <div class="ov-grid">
+    <div class="ov-card" onclick="go(2)"><div class="ov-ico">⚙️</div><div class="ov-name">Traction Control</div><div class="ov-desc">Detekcija i kontrola proklizavanja pri ubrzavanju</div></div>
+    <div class="ov-card" onclick="go(3)"><div class="ov-ico">🛑</div><div class="ov-name">ABS</div><div class="ov-desc">Anti-blokiranje kočnica sa lean angle korekcijom</div></div>
+    <div class="ov-card" onclick="go(3)"><div class="ov-ico">📐</div><div class="ov-name">RLC</div><div class="ov-desc">Sprečava dizanje zadnjeg točka pri kočenju</div></div>
+    <div class="ov-card" onclick="go(3)"><div class="ov-ico">🔁</div><div class="ov-name">Engine Brake</div><div class="ov-desc">Kontrola kočenja motorom pri zatvaranju gasa</div></div>
+    <div class="ov-card" onclick="go(4)"><div class="ov-ico">💡</div><div class="ov-name">ECU & CAN Bus</div><div class="ov-desc">Mozak i nervni sistem motocikla</div></div>
+  </div>
+
+  <div class="sec-title">Tok podataka</div>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box in">Enkoderi točkova</div>
+      <div class="arch-box in">IMU 6-osa</div>
+      <div class="arch-box in">TPS / Gas</div>
+    </div>
+    <div class="arch-row">
+      <div class="arch-box in">Pritisak kočnice</div>
+      <div class="arch-box in">Hod viljuške</div>
+      <div class="arch-box in">GPS + Temp.</div>
+    </div>
+    <div class="arch-arrow">↓ CAN BUS ↓</div>
+    <div class="arch-row center">
+      <div class="arch-box hub">ECU — ENGINE CONTROL UNIT</div>
+    </div>
+    <div class="arch-arrow">↓ KOMANDE ↓</div>
+    <div class="arch-row">
+      <div class="arch-box out">Gas (RBW)</div>
+      <div class="arch-box out">Paljenje</div>
+      <div class="arch-box out">Ubrizgavanje</div>
+      <div class="arch-box out">ABS mod.</div>
+    </div>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn disabled">← Nazad</button>
+    <button class="btn primary" onclick="go(1)">Senzori →</button>
+  </div>
+</section>
+
+<!-- PAGE 1 -->
+<section class="page" id="p1">
+  <div class="page-title">Senzori</div>
+  <p class="page-lead">Svaki senzor generiše kontinualni tok podataka. Bez tačnih signala ni jedan algoritam ne može ispravno da funkcioniše.</p>
+
+  <div class="sec-title">Primarni senzori</div>
+  <div class="cards">
+    <div class="card">
+      <div class="card-head"><div class="card-icon">⚙️</div><div><div class="card-name">Enkoder točka</div><div class="card-type">Hall-Effect · ×2</div></div></div>
+      <div class="card-body">Meri ugaonu brzinu prednjeg i zadnjeg točka. Razlika između ova dva signala je osnova za detekciju proklizavanja.</div>
+      <div class="card-spec">~1000 Hz · Pozicija: glavčina točka</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">🎯</div><div><div class="card-name">IMU</div><div class="card-type">Inertial Measurement · 6-Axis</div></div></div>
+      <div class="card-body">3-osni žiroskop + 3-osni akcelerometar. Meri nagib, rotaciju i ubrzanje. Ključan za korekciju slip ratia u krivini.</div>
+      <div class="card-spec">Lean · Pitch · Yaw · Roll + akceleracija</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">🔧</div><div><div class="card-name">TPS</div><div class="card-type">Throttle Position Sensor</div></div></div>
+      <div class="card-body">Prati poziciju papučice gasa. Omogućava ECU-u da anticipira proklizavanje pre nego što se desi.</div>
+      <div class="card-spec">Ride-by-wire integracija</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">💧</div><div><div class="card-name">Senzor pritiska kočnice</div><div class="card-type">Hydraulic Pressure Sensor</div></div></div>
+      <div class="card-body">Meri hidraulički pritisak u kočionom sistemu. Direktan ulaz za ABS modulator i RLC sistem.</div>
+      <div class="card-spec">Prednja i zadnja kočnica</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">📡</div><div><div class="card-name">Senzor hoda viljuške</div><div class="card-type">Suspension Travel Sensor</div></div></div>
+      <div class="card-body">Prati kompresiju ovjesa. Nagla kompresija prednje viljuške = agresivno kočenje = signal za RLC.</div>
+      <div class="card-spec">Prednja viljuška + zadnji ovjes</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">🌡️</div><div><div class="card-name">Senzori temperature</div><div class="card-type">Thermal Sensor Array</div></div></div>
+      <div class="card-body">Temperatura gume menja dostupni grip. ECU prilagođava TC parametre prema radnoj temperaturi.</div>
+      <div class="card-spec">Gume · Motor · Ulje · Rashladna tečnost</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">📍</div><div><div class="card-name">GPS modul</div><div class="card-type">Global Positioning</div></div></div>
+      <div class="card-body">Pozicija na stazi omogućava adaptivne mape — automatski različiti TC i ABS parametri za svaki sektor.</div>
+      <div class="card-spec">Visoka preciznost · Telemetrijska integracija</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon">🔬</div><div><div class="card-name">Senzor momenta sile</div><div class="card-type">Torque Sensor</div></div></div>
+      <div class="card-body">Procenjuje moment koji motor prenosi na točak. Direktan ulaz za TC algoritam.</div>
+      <div class="card-spec">Lančanik / sekundarna osovina</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Senzor → sistem</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Senzor</th><th>Koristi ga</th><th>Meri</th></tr>
+      <tr><td>Enkoder točka ×2</td><td>TC · ABS · RLC</td><td>RPM prednjeg i zadnjeg točka</td></tr>
+      <tr><td>IMU (6-osa)</td><td>TC · ABS · RLC · Wheelie</td><td>Lean, pitch, yaw, roll, akceleracija</td></tr>
+      <tr><td>TPS</td><td>TC · ERCB</td><td>Pozicija gasa 0–100%</td></tr>
+      <tr><td>Pritisak kočnice</td><td>ABS · RLC</td><td>Hidraulički pritisak</td></tr>
+      <tr><td>Hod viljuške</td><td>RLC · Suspension</td><td>Kompresija ovjesa</td></tr>
+      <tr><td>Temperatura gume</td><td>TC · ABS · Adaptivne mape</td><td>Radna temperatura</td></tr>
+      <tr><td>GPS</td><td>Sve — adaptivne mape</td><td>Pozicija na stazi</td></tr>
+      <tr><td>Senzor momenta</td><td>TC</td><td>Preneseni moment sile</td></tr>
+    </table>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="go(0)">← Pregled</button>
+    <button class="btn primary" onclick="go(2)">Proklizavanje →</button>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page" id="p2">
+  <div class="page-title">Traction Control</div>
+  <p class="page-lead">Cilj nije eliminisati proklizavanje — cilj je zadržati optimalni slip koji daje maksimalnu trakcionu silu.</p>
+
+  <div class="sec-title">Slip Ratio — osnovna formula</div>
+  <div class="code"><span class="cm">// Formula:</span>
+slip = (ω_zadnji − ω_prednji)
+       / ω_prednji × <span class="vl">100</span>
+
+<span class="cm">// Interpretacija:</span>
+<span class="kw">if</span> slip ==  <span class="vl">0%</span>  → nema slipa
+<span class="kw">if</span> slip == <span class="vl">10%</span>  → optimum ✓
+<span class="kw">if</span> slip &gt;  <span class="vl">30%</span>  → high-side ⚠</div>
+
+  <div class="sec-title">Algoritam — korak po korak</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><div><div class="step-label">Čitanje senzora</div><div class="step-sub">RPM oba točka, lean angle i pozicija gasa — 1000× u sekundi</div></div></div>
+    <div class="step"><div class="step-num">02</div><div><div class="step-label">IMU korekcija za nagib</div><div class="step-sub">U krivini je određeni slip normalan — koriguje se prema lean angleu</div></div></div>
+    <div class="step"><div class="step-num">03</div><div><div class="step-label">Poređenje sa mapom</div><div class="step-sub">Dozvoljeni slip zavisi od brzine, nagiba i GPS pozicije</div></div></div>
+    <div class="step"><div class="step-num">04</div><div><div class="step-label">Postepena intervencija</div><div class="step-sub">Kasnjenje paljenja, rez ubrizgavanja ili zatvaranje gasa — uvek postepeno</div></div></div>
+  </div>
+
+  <div class="sec-title">Metode intervencije</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Metoda</th><th>Efekat</th><th>Brzina</th></tr>
+      <tr><td>Ignition retard</td><td>Smanjuje izlazni moment</td><td>&lt;1ms</td></tr>
+      <tr><td>Fuel cut</td><td>Direktno smanjuje snagu</td><td>1–3ms</td></tr>
+      <tr><td>Elektronski gas</td><td>Postepeno smanjenje</td><td>5–20ms</td></tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-tag">Ključna tačka</div>
+    <p>TC <strong>ne cilja nula slipa</strong>. Guma daje maksimalnu silu pri 5–15% slipa. Nula slipa = manja sila = sporiji motor.</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-tag">High-side</div>
+    <p>Zadnji točak naglo proklizava → naglo ponovo hvata → motor rotira i katapultira vozača 3–5m u vazduh. Moderni TC <strong>postepeno smanjuje</strong> slip — time eliminiše uzrok high-sidea.</p>
+  </div>
+
+  <div class="sec-title">Doprinos brzini kruga</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Poređenje</th><th>Razlika / krug</th></tr>
+      <tr><td>TC isključen vs. optimalni TC</td><td>2–4 sekunde</td></tr>
+      <tr><td>Loša TC mapa vs. optimalna</td><td>0.5–1.5 s</td></tr>
+      <tr><td>Konzervativni vs. agresivni target</td><td>0.2–0.6 s</td></tr>
+    </table>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="go(1)">← Senzori</button>
+    <button class="btn primary" onclick="go(3)">Kočenje →</button>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page" id="p3">
+  <div class="page-title">Kočenje</div>
+  <p class="page-lead">Tehnički najzahtevniji segment — 300 km/h, zona kočenja 300 metara, manje od 2 sekunde. Tri sistema rade paralelno.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n">300m</div><div class="stat-l">Zona kočenja</div></div>
+    <div class="stat"><div class="stat-n">&lt;2s</div><div class="stat-l">Trajanje</div></div>
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Aktivna sistema</div></div>
+    <div class="stat"><div class="stat-n">200×</div><div class="stat-l">ABS/s</div></div>
+  </div>
+
+  <div class="sec-title">Sistem 1 — ABS (Anti-lock Braking)</div>
+  <p>MotoGP ABS uzima u obzir lean angle, brzinu i poziciju. U krivini dozvoljena sila kočenja je manja jer guma već nosi bočne sile — ABS to automatski kompenzuje.</p>
+
+  <div class="sec-title">Sistem 2 — RLC (Rear Lift Control)</div>
+  <p>Sprečava dizanje zadnjeg točka pri naglom kočenju. Reaguje <strong>pre</strong> nego što se točak podigne.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><div><div class="step-label">IMU detektuje pitch</div><div class="step-sub">Nos se spušta, rep se diže — rotacija oko prednje osovine</div></div></div>
+    <div class="step"><div class="step-num">02</div><div><div class="step-label">Enkoder potvrđuje</div><div class="step-sub">RPM zadnjeg točka pada → gubitak kontakta sa podlogom</div></div></div>
+    <div class="step"><div class="step-num">03</div><div><div class="step-label">ECU interveniše preventivno</div><div class="step-sub">Pre nego što se točak stvarno podigne</div></div></div>
+    <div class="step"><div class="step-num">04</div><div><div class="step-label">ABS smanjuje pritisak</div><div class="step-sub">Hidraulički pritisak u prednjoj kočnici se automatski snižava</div></div></div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-tag">Zanimljivo</div>
+    <p>Marquez ulazi u krivinu sa zadnjim točkom u vazduhu. Kod njega RLC toleriše <strong>veće dizanje</strong> — ista filozofija kao TC sa slipom.</p>
+  </div>
+
+  <div class="sec-title">Sistem 3 — ERCB (Engine Brake Control)</div>
+  <p>Motor koči zadnji točak i bez kočnice. Pri zatvaranju gasa kompresija motora može blokirati zadnji točak u krivini.</p>
+  <ul class="dotlist">
+    <li>Vozač zatvori gas → kompresija motora usporava zadnji točak</li>
+    <li>Previše engine brakinga → blokiranje zadnjeg točka u krivini</li>
+    <li>ERCB: ECU otvara gas <strong>malo više</strong> nego što vozač traži</li>
+    <li>8–12 zasebnih nivoa — vozači biraju pre svake staze</li>
+  </ul>
+
+  <div class="sec-title">Koordinacija sva tri sistema</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Sistem</th><th>Ulazni senzori</th><th>Aktuator</th></tr>
+      <tr><td>ABS</td><td>Enkoderi točkova, pritisak kočnice, IMU</td><td>ABS modulator</td></tr>
+      <tr><td>RLC</td><td>IMU pitch, enkoder zadnjeg točka, viljuška</td><td>ABS modulator + e-gas</td></tr>
+      <tr><td>ERCB</td><td>TPS, enkoderi točkova, IMU</td><td>Elektronski gas</td></tr>
+    </table>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="go(2)">← Proklizavanje</button>
+    <button class="btn primary" onclick="go(4)">ECU & CAN →</button>
+  </div>
+</section>
+
+<!-- PAGE 4 -->
+<section class="page" id="p4">
+  <div class="page-title">ECU & CAN Bus</div>
+  <p class="page-lead">Mozak i nervni sistem motocikla. Bez ove infrastrukture nijedan sistem ne bi mogao da funkcioniše.</p>
+
+  <div class="sec-title">ECU — Engine Control Unit</div>
+  <div class="cards" style="grid-template-columns:1fr">
+    <div class="card">
+      <div class="card-head"><div class="card-icon">💡</div><div><div class="card-name">Šta ECU radi</div><div class="card-type">Real-time Processing · 1000 Hz</div></div></div>
+      <div class="card-body">Prima signale od 50–100+ senzora, izvršava TC, ABS, RLC, ERCB algoritme paralelno i šalje komande — sve to 1000 puta u sekundi. Donosi odluke za koje čovek nema reakciono vreme.</div>
+      <div class="card-spec">Od detekcije do akcije: &lt;2ms</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Šta vozači podešavaju</div>
+  <ul class="dotlist">
+    <li><strong>TC map</strong> — ciljna vrednost slipa i brzina smanjenja</li>
+    <li><strong>Engine brake map</strong> — jačina ERCB (nivo 1–12)</li>
+    <li><strong>Power delivery map</strong> — karakter isporuke snage</li>
+    <li><strong>RLC threshold</strong> — koliko dizanja zadnjeg točka se toleriše</li>
+    <li><strong>ABS agresivnost</strong> — intenzitet modulacije pritiska</li>
+  </ul>
+
+  <div class="sec-title">CAN Bus — Controller Area Network</div>
+  <p>Pre CAN busa svaki senzor imao je sopstveni kabl direktno do ECU-a — stotina kablova, teško i nepouzdano.</p>
+  <div class="code"><span class="cm">// Bez CAN busa:</span>
+Senzor_1 ───── ECU
+Senzor_2 ───── ECU  <span class="cm">// ~100 kablova</span>
+
+<span class="cm">// Sa CAN busom:</span>
+Senzor_1 ─┐
+Senzor_2 ─┼─ <span class="kw">CAN</span> (<span class="vl">2 žice</span>) ─ ECU
+Senzor_N ─┘</div>
+
+  <div class="sec-title">Tri odvojene magistrale</div>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Magistrala</th><th>Uređaji</th><th>Prioritet</th></tr>
+      <tr><td>Powertrain CAN</td><td>ECU, ubrizgavanje, paljenje, gas</td><td>Kritičan</td></tr>
+      <tr><td>Chassis CAN</td><td>ABS, RLC, IMU, ovjesi</td><td>Visok</td></tr>
+      <tr><td>Telemetry CAN</td><td>Dashboard, datalogger, GPS</td><td>Normalan</td></tr>
+    </table>
+  </div>
+
+  <div class="sec-title">Ko pravi ECU?</div>
+  <ul class="dotlist">
+    <li><strong>Magneti Marelli</strong> — Honda, Ducati, Aprilia, Suzuki (standardizovani od 2016.)</li>
+    <li><strong>Yamaha</strong> — sopstveni razvoj na bazi MM hardvera</li>
+    <li><strong>KTM</strong> — delimično sopstveni softver na MM platformi</li>
+    <li>Sve fabrike pišu sopstveni softver (mape) iznad zajedničke platforme</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-tag">Zaključak</div>
+    <p>ECU je mozak, CAN bus je nervni sistem, senzori su čula. Vozač postavlja strategiju — ECU izvršava hiljade mikroodluka tokom trke.</p>
+  </div>
+
+  <div class="page-nav">
+    <button class="btn" onclick="go(3)">← Kočenje</button>
+    <button class="btn primary" onclick="go(0)">↑ Početak</button>
+  </div>
+</section>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  const tabs  = document.querySelectorAll('.tab');
+  function go(i) {
+    pages.forEach((p,j) => p.classList.toggle('on', i===j));
+    tabs.forEach((t,j)  => t.classList.toggle('on', i===j));
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+</script>
+</body>
+</html>
